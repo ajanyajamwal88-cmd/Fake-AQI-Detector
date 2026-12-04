@@ -221,7 +221,7 @@ def render_tab1_audit(
     fmap = folium.Map(
         location=[delhi_cfg["center_lat"], delhi_cfg["center_lon"]],
         zoom_start=10,
-        tiles="CartoDB positron",
+        tiles="OpenStreetMap",
     )
 
     for _, row in hour_df.iterrows():
