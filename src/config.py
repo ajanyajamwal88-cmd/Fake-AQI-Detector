@@ -33,7 +33,7 @@ METRICS_PATH: Path = MODELS_DIR / "model_metrics.json"
 # Reproducibility & temporal scope (1-2 years of hourly readings)
 # ---------------------------------------------------------------------------
 RANDOM_SEED: int = 42
-START_DATE: str = "2024-01-01"
+START_DATE: str = "2025-01-01"
 END_DATE: str = "2025-12-31"
 TIMEZONE: str = "Asia/Kolkata"
 
@@ -48,22 +48,26 @@ CITIES: dict[str, dict[str, object]] = {
     "Delhi-NCR": {
         "center_lat": 28.6139,
         "center_lon": 77.2090,
-        "bbox": (76.80, 28.35, 77.55, 28.90),
+        # Covers Delhi, Gurugram, Manesar, Noida, Greater Noida, Ghaziabad, Faridabad
+        "bbox": (76.80, 28.30, 77.58, 28.90),
     },
     "Mumbai": {
         "center_lat": 19.0760,
         "center_lon": 72.8777,
-        "bbox": (72.75, 18.88, 73.12, 19.30),
+        # Covers Mumbai, Navi Mumbai, Thane, Kalyan-Dombivli, Mira-Bhayandar
+        "bbox": (72.75, 18.88, 73.20, 19.35),
     },
     "Bengaluru": {
         "center_lat": 12.9716,
         "center_lon": 77.5946,
-        "bbox": (77.42, 12.80, 77.78, 13.15),
+        # Covers Bengaluru core, Electronic City, Whitefield, Peenya, Yelahanka
+        "bbox": (77.42, 12.80, 77.80, 13.18),
     },
     "Kolkata": {
         "center_lat": 22.5726,
         "center_lon": 88.3639,
-        "bbox": (88.20, 22.40, 88.55, 22.75),
+        # Covers Kolkata, Howrah, Salt Lake, New Town, Dum Dum, Barrackpore
+        "bbox": (88.20, 22.40, 88.55, 22.78),
     },
 }
 
@@ -105,6 +109,20 @@ SPRINKLER_SCALE_FACTOR: float = 0.25
 # ---------------------------------------------------------------------------
 TRAIN_FRACTION: float = 0.80
 TEST_FRACTION: float = 0.20
+
+
+def get_split_timestamp():
+    """Return the fixed 80/20 chronological split timestamp for START_DATE..END_DATE.
+
+    Using the calendar timeline avoids boundary drift if incomplete rows are
+    dropped later during feature engineering, guaranteeing zero window straddling.
+    """
+    import pandas as pd
+
+    start_ts = pd.Timestamp(f"{START_DATE} 00:00:00", tz=TIMEZONE)
+    end_ts = pd.Timestamp(f"{END_DATE} 23:00:00", tz=TIMEZONE)
+    total_hours = int((end_ts - start_ts).total_seconds() // 3600) + 1
+    return start_ts + pd.Timedelta(hours=int(total_hours * TRAIN_FRACTION))
 
 
 def get_openaq_api_key(required: bool = False) -> Optional[str]:
