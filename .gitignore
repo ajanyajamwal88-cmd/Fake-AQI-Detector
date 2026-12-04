@@ -1,0 +1,21 @@
+# Raw downloaded station caches (resumable local cache; excluded from git)
+data/raw/*
+!data/raw/.gitkeep
+
+# Secrets & environment files
+.env
+.env.*
+.streamlit/secrets.toml
+
+# Python virtual environments & bytecode
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Jupyter & OS artifacts
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
